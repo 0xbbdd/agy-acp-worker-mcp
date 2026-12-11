@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    name: Offline tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Verify public npm lockfile
+        run: |
+          grep -q 'registry.npmjs.org' package-lock.json
+          ! grep -Eq 'mirrors\.cloud\.tencent\.com|registry\.npmmirror\.com' package-lock.json
+
+      - name: Install ACP adapters
+        run: npm ci
+
+      - name: Verify pinned adapter entrypoints
+        run: |
+          test -x node_modules/.bin/codex-acp
+          test -x node_modules/.bin/claude-agent-acp
+
+      - name: Dependency audit (critical only)
+        run: npm audit --audit-level=critical
+
+      - name: Unit tests (no model calls)
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+      - name: Offline MCP -> ACP smoke test (fake agent; no model calls)
+        run: python smoke_test.py --fake
+
+  package:
+    name: Build Python package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Verify wheel entrypoint
+        run: |
+          python -m venv /tmp/agy-acp-venv
+          /tmp/agy-acp-venv/bin/pip install dist/*.whl
+          test -x /tmp/agy-acp-venv/bin/agy-acp-worker-mcp

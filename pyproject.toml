@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agy-acp-worker-mcp"
+version = "0.1.0"
+description = "MCP-to-ACP worker bridge for Antigravity/agy, Codex, and Claude Code"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "0xbbdd" }]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "acp",
+  "agent-client-protocol",
+  "antigravity",
+  "agy",
+  "codex",
+  "claude-code",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "wheel"]
+
+[project.scripts]
+agy-acp-worker-mcp = "agy_acp_worker_mcp.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/0xbbdd/agy-acp-worker-mcp"
+Repository = "https://github.com/0xbbdd/agy-acp-worker-mcp"
+Issues = "https://github.com/0xbbdd/agy-acp-worker-mcp/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+include-package-data = true

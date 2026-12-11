@@ -1,0 +1,14 @@
+{
+  "name": "agy-acp-worker-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP-to-ACP worker bridge for Antigravity/agy, Codex, and Claude Code",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@agentclientprotocol/codex-acp": "2.13.0",
+    "@agentclientprotocol/claude-agent-acp": "0.117.0"
+  }
+}
